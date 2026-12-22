@@ -168,6 +168,8 @@ function init_abbreviations() {
   abbrev-alias -g R="| rg"
   if [ "$(uname)" = "Darwin" ]; then
     abbrev-alias -g C="| pbcopy"
+  elif [ -n "$WAYLAND_DISPLAY" ] && (( $+commands[wl-copy] )); then
+    abbrev-alias -g C="| wl-copy"
   else
     abbrev-alias -g C="| xclip -selection c"
   fi
@@ -213,10 +215,13 @@ function init_abbreviations() {
   abbrev-alias -g psa="ps auxwf"
   abbrev-alias -g md="mkdir -p"
 
+  # シングルクォートで囲み、展開時にクリップボードを読む（ダブルクォートだと起動時の内容で固定される）
   if [ "$(uname)" = "Darwin" ]; then
-    abbrev-alias -ge CO="$(pbpaste)"
+    abbrev-alias -ge CO='$(pbpaste)'
+  elif [ -n "$WAYLAND_DISPLAY" ] && (( $+commands[wl-paste] )); then
+    abbrev-alias -ge CO='$(wl-paste -n)'
   else
-    abbrev-alias -ge CO="$(xclip -selection c -o)"
+    abbrev-alias -ge CO='$(xclip -selection c -o)'
   fi
 
   abbrev-alias -g ep="$HOME/repos" # project home
