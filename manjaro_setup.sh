@@ -35,6 +35,7 @@ OFFICIAL_PACKAGES=(
   htop
   lazygit
   direnv
+  wl-clipboard
 
   # Git Tools
   git-delta
@@ -56,6 +57,9 @@ OFFICIAL_PACKAGES=(
   python-dotenv
   python-prompt_toolkit
   python-tiktoken
+
+  # Audio (PipeWire session manager)
+  wireplumber
 
   # Japanese Input (fcitx5)
   fcitx5
@@ -123,6 +127,7 @@ declare -A SYMLINKS=(
   ["$HOME/.config/wezterm"]="wezterm"
   ["$HOME/.config/fontconfig"]="fontconfig"
   ["$HOME/.config/pmy"]="pmy"
+  ["$HOME/.config/wireplumber"]="wireplumber"
 )
 
 # =============================================================================
@@ -263,6 +268,28 @@ setup_fnm() {
   fi
 }
 
+# Wi-Fi power save causes latency spikes and packet loss on Intel AX200
+# (Steam disconnects), so disable it via NetworkManager (2 = disable).
+setup_wifi_powersave() {
+  local conf="/etc/NetworkManager/conf.d/wifi-powersave-off.conf"
+  local content=$'[connection]\nwifi.powersave = 2'
+
+  if [[ -f "$conf" ]] && [[ "$(cat "$conf")" == "$content" ]]; then
+    log_success "Wi-Fi power save is already disabled: $conf"
+    return 0
+  fi
+
+  log_info "Disabling Wi-Fi power save..."
+  sudo mkdir -p "$(dirname "$conf")"
+  printf '%s\n' "$content" | sudo tee "$conf" > /dev/null
+
+  if systemctl is-active --quiet NetworkManager; then
+    sudo systemctl reload NetworkManager
+  fi
+
+  log_success "Wi-Fi power save disabled: $conf (applies on next Wi-Fi connect)"
+}
+
 # =============================================================================
 # Main
 # =============================================================================
@@ -275,6 +302,7 @@ Commands:
   packages    Install packages only
   dotfiles    Clone dotfiles and setup symlinks only
   fnm         Setup fnm and install Node.js
+  wifi        Disable Wi-Fi power save (NetworkManager)
   help        Show this help message
 
 Run directly from the web:
@@ -299,6 +327,7 @@ main() {
       clone_dotfiles
       setup_symlinks
       setup_fnm
+      setup_wifi_powersave
       log_success "Setup completed!"
       log_info "Please edit ~/.zshenv to set GITHUB_API_TOKEN and other personal settings"
       ;;
@@ -313,6 +342,9 @@ main() {
       ;;
     fnm)
       setup_fnm
+      ;;
+    wifi)
+      setup_wifi_powersave
       ;;
     help|--help|-h)
       usage
