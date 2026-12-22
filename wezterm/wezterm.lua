@@ -30,7 +30,13 @@ config.font = wezterm.font_with_fallback {
   "Noto Color Emoji",
 }
 
-config.window_decorations = "RESIZE"
+if is_darwin then
+  config.window_decorations = "RESIZE"
+else
+  -- GNOME/Waylandで"RESIZE"にすると、非表示のタイトルバー分(28px)だけ
+  -- 描画位置が下にずれ、最大化時に画面下部が見切れる
+  config.window_decorations = "NONE"
+end
 config.use_fancy_tab_bar = false
 config.audible_bell = "Disabled"
 config.scrollback_lines = 100000
