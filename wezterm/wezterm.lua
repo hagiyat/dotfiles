@@ -13,22 +13,24 @@ config.inactive_pane_hsb = {
 
 local is_darwin = wezterm.target_triple:find("darwin") ~= nil
 
-if is_darwin then
-  config.initial_cols = 120
-  config.initial_rows = 40
-  config.font_size = 14.5
-else
-  config.initial_cols = 120
-  config.initial_rows = 40
-  config.font_size = 12.0
-end
+config.initial_cols = 120
+config.initial_rows = 40
 
-config.font = wezterm.font_with_fallback {
-  -- { family = "JetBrainsMono Nerd Font Mono" },
-  { family = "GeistMono Nerd Font Mono" },
-  { family = "Noto Sans CJK JP" },
-  "Noto Color Emoji",
-}
+if is_darwin then
+  config.font_size = 16
+  config.font = wezterm.font_with_fallback {
+    { family = "CodeNewRoman Nerd Font Propo" },
+    { family = "Noto Sans CJK JP", scale = 15 / 16 },
+    "Noto Color Emoji",
+  }
+else
+  config.font_size = 12.0
+  config.font = wezterm.font_with_fallback {
+    { family = "GeistMono Nerd Font Mono" },
+    { family = "Noto Sans CJK JP" },
+    "Noto Color Emoji",
+  }
+end
 
 if is_darwin then
   config.window_decorations = "RESIZE"
